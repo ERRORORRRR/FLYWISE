@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090f1a">
+<title>FLYWISE | Aircraft Loading</title><link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+<div class="app-shell single-column">
+<!-- Sidebar removed -->
+<main class="main">
+<header class="topbar"><div><h1>FLYWISE</h1><p class="brand-subtitle">Aircraft Load &amp; Trim Calculator</p></div></header>
+<section id="setupView">
+  <!-- Setup notice removed -->
+  <form id="setupForm" class="panel setup-panel">
+    <div class="setup-title"><h2>Aircraft setup</h2></div>
+    <div class="form-grid">
+      <div class="field model-field"><label for="model">AIRCRAFT MODEL</label><select id="model" required><option value="Cessna 172S">Cessna 172S</option><option value="Cessna 172R">Cessna 172R</option></select></div>
+      <!-- Registration field removed -->
+      <div class="field"><label for="profileWeightUnit">PROFILE WEIGHT UNIT</label><select id="profileWeightUnit"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></div>
+      <div class="field"><label for="profileLengthUnit">PROFILE LENGTH UNIT</label><select id="profileLengthUnit"><option value="in">Inches (in)</option><option value="cm">Centimetres (cm)</option></select></div>
+      <div class="field"><label for="bew">BASIC EMPTY WEIGHT (<span id="bewUnitLabel">lb</span>)</label><input id="bew" type="number" min="0.1" step="any" placeholder="From weighing report" required></div>
+      <div class="field"><label for="bewArm">BASIC EMPTY WEIGHT ARM (<span id="armUnitLabel">in</span>)</label><input id="bewArm" type="number" step="any" placeholder="From weighing report" required></div>
+      <div class="field"><label for="removable">REMOVABLE EQUIPMENT WEIGHT (<span class="profileWeightUnitLabel">lb</span>)</label><input id="removable" type="number" min="0" step="any" value="0" required><small>Enter 0 if no additional removable equipment is installed.</small></div>
+      <div class="field"><label for="remArm">REMOVABLE EQUIPMENT ARM (<span class="profileLengthUnitLabel">in</span>)</label><input id="remArm" type="number" step="any" value="0" required></div>
+      </div>
+    <!-- Station-arm notice removed as requested. -->
+    <!-- Clear fields and Continue buttons removed; setup saves automatically when valid. -->
+  </form>
+</section>
+<section id="calcView" hidden>
+  <!-- Secondary aircraft verification notice removed -->
+  <!-- Active aircraft / display units toolbar removed -->
+  <div class="dashboard-grid">
+    <section class="panel input-panel"><div class="panel-heading"><div><!-- Section number removed. --><h3>Payload</h3></div></div>
+      <div class="form-grid">
+        <input id="payloadRemovable" type="hidden" value="0">
+        <div class="field"><label>PILOT (<span class="personUnitLabel">kg</span>)</label><input id="front1" type="number" min="0" step="any" placeholder="Enter weight"></div>
+        <div class="field"><label>CO-PILOT (<span class="personUnitLabel">kg</span>)</label><input id="front2" type="number" min="0" step="any" placeholder="Enter weight"></div>
+        <div class="field"><label>REAR PASSENGERS (TOTAL WEIGHT, <span class="personUnitLabel">lb</span>)</label><input id="rearPassenger" type="number" min="0" step="any" placeholder="Enter combined weight of rear-seat occupants"></div>
+        <div class="field"><label>BAGGAGE AREA (<span id="baggageUnitLabel">lb</span>)</label><input id="baggage" type="number" min="0" step="any" placeholder="Enter weight"></div>
+        <!-- Person weight unit selector removed; aircraft profile units apply to all occupants. -->
+        <div class="field"><label>FUEL INPUT UNIT</label><select id="fuelUnit"><option value="litres">Litres (L)</option><option value="kg">Kilograms (kg)</option><option value="gallons">US gallons (US gal)</option></select></div>
+        <div class="field"><label>USABLE FUEL (<span id="fuelUnitLabel">L</span>)</label><input id="fuel" type="number" min="0" step="any" placeholder="Enter fuel quantity"><small id="fuelHint">Litres × 0.72 = fuel weight in kg.</small></div>
+        <!-- Flight / student notes removed -->
+      </div>
+      <div class="panel-actions"><button class="btn btn-quiet" id="resetBtn" type="button">Reset payload</button></div>
+    </section>
+    <section class="panel result-panel"><div class="panel-heading"><div><!-- Section number removed. --><h3>Weight &amp; balance</h3></div></div>
+      <div class="metric-grid">
+        <div class="metric"><span>TAKEOFF WEIGHT</span><strong id="totalWeight">—</strong><!-- Secondary weight display removed. --></div>
+        <div class="metric"><span>CALCULATED CG</span><strong id="cgMain">—</strong><!-- Secondary CG display removed. --></div>
+        <div class="metric"><span>TOTAL MOMENT</span><strong id="totalMoment">—</strong><small>Weight × arm</small></div>
+        <!-- Useful load metric removed -->
+      </div>
+      <div class="cg-wrap"><div class="cg-title"><span>CG POSITION INDICATOR</span><span id="cgStatus" class="state-pill neutral">CALCULATED CG</span></div><div class="cg-track"><div class="cg-band" id="cgBand"></div><div class="cg-marker" id="cgMarker"><span>CG</span></div></div><div class="cg-scale"><span id="cgMin">Forward limit</span><span>CG (<span id="cgUnitLabel">in</span>)</span><span id="cgMax">Aft limit</span></div><div class="cg-limits"><label>FORWARD CG LIMIT (<span class="profileLengthUnitLabel">in</span>)<input id="cgForwardInput" type="number" step="any" placeholder="From POH/AFM"></label><label>AFT CG LIMIT (<span class="profileLengthUnitLabel">in</span>)<input id="cgAftInput" type="number" step="any" placeholder="From POH/AFM"></label></div><p id="cgStatusText" class="cg-status-text">Enter approved CG limits from the aircraft POH/AFM to check the calculated CG.</p></div>
+      <!-- Maximum takeoff weight and basic empty weight cards removed -->
+    </section>
+  </div>
+  <section class="panel table-panel"><div class="panel-heading table-heading"><div><!-- Section number removed. --><h3>Load &amp; trim worksheet</h3><p class="muted">Calculation table using the units selected above.</p></div><!-- Copy table button removed --></div><div class="table-scroll"><table id="calcTable"><thead><tr><th>ITEM</th><th>WEIGHT (<span class="unitLabel">lb</span>)</th><th>ARM (<span id="tableArmUnitLabel">in</span>)</th><th>MOMENT</th></tr></thead><tbody id="tableBody"></tbody><tfoot id="tableFoot"></tfoot></table></div><!-- Worksheet footnote removed as requested. --></section>
+  <div class="bottom-note"><strong>Operational reminder:</strong> Confirm the exact POH/AFM revision, aircraft equipment list, fuel quantity, loading limits and approved CG envelope before flight. This calculator does not replace instructor/CFI review.</div>
+</section>
+</main></div><div id="toast" class="toast" role="status"></div><script src="/app.js"></script>
+</body></html>
