@@ -1,15 +1,18 @@
-# FLYWISE website
+# FLYWISE — Aircraft Loading & Flight Dispatch
 
-## GitHub Pages upload
-Upload `index.html`, `app.js`, and `theme.css` to the root of your GitHub repository
-(or extract this ZIP and upload the three files together).
+## Deploy on GitHub Pages
 
-Keep all three files in the same folder. The HTML uses relative paths for the
-stylesheet and JavaScript so it works on GitHub Pages project URLs as well as
-custom domains.
+1. Create or open the GitHub repository for your website.
+2. Upload the **contents** of this folder (`index.html`, `app.js`, `theme.css`, and this README) to the repository's root. Do not upload the ZIP as the only repository file.
+3. In GitHub, open **Settings → Pages**.
+4. Under **Build and deployment**, choose **Deploy from a branch**.
+5. Select the branch you uploaded to (usually `main`) and the folder `/ (root)`, then save.
+6. Wait for GitHub Pages to finish deploying, then open the URL shown in the Pages section.
 
-In your repository, open **Settings → Pages**, select **Deploy from a branch**,
-choose your publishing branch (usually `main`) and folder (`/(root)`), then save.
+The HTML uses relative asset paths (`./theme.css` and `./app.js`) so it can work both on a GitHub Pages project site and a user/organization site.
 
-Note: aircraft setup and calculation data are stored in the visitor's browser
-using local storage; this package does not add a server or shared database.
+## Files
+
+- `index.html` — website structure
+- `theme.css` — styling
+- `app.js` — application logic

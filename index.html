@@ -10,8 +10,8 @@
 <main class="main">
 <header class="topbar"><div><h1>FLYWISE</h1></div></header>
 <nav class="section-tabs" aria-label="Main sections">
-  <button type="button" class="section-tab active" id="loadTrimTab" aria-pressed="true"><span class="tab-index">01</span><span>Load &amp; Trim</span></button>
-  <button type="button" class="section-tab" id="flightDispatchTab" aria-pressed="false"><span class="tab-index">02</span><span>PERFORMANCE (FLIGHT DISPATCH)</span></button>
+  <button type="button" class="section-tab active" id="loadTrimTab" aria-pressed="true"><span>Load &amp; Trim</span></button>
+  <button type="button" class="section-tab" id="flightDispatchTab" aria-pressed="false"><span>PERFORMANCE</span></button>
 </nav>
 <div id="loadTrimSection">
 <section id="setupView">
@@ -66,10 +66,6 @@
 </section>
 </div>
 <section id="flightDispatchView" hidden>
-  <div class="section-head dispatch-intro">
-    <div><p class="eyebrow">FLIGHT PLANNING / 02</p><h2>Flight dispatcher</h2></div>
-  </div>
-
   <section class="panel dispatch-card dispatch-wide-card">
     <div class="panel-heading"><div><h3>Weather &amp; runway inputs</h3></div></div>
     <div class="dispatch-sync-note">Aircraft model and take-off weight are automatically taken from your Load &amp; Trim setup. Enter wind direction and runway heading using the same reference (both true or both magnetic).</div>
@@ -89,17 +85,17 @@
     <div class="panel-heading"><div><h3>Flight dispatch results</h3></div></div>
     <div class="table-scroll dispatch-table-scroll">
       <table class="dispatch-results-table">
-        <thead><tr><th>CALCULATION</th><th>RESULT</th><th>REFERENCE / DETAILS</th></tr></thead>
+        <thead><tr><th>CALCULATION</th><th>RESULT</th><th aria-label="More information"></th></tr></thead>
         <tbody id="dispatchResultsBody">
-          <tr><td>Aircraft model</td><td>—</td><td>Synced from Load &amp; Trim</td></tr>
-          <tr><td>Take-off weight</td><td>—</td><td>Synced from Load &amp; Trim</td></tr>
-          <tr><td>Pressure altitude</td><td>—</td><td>Field elevation + (1013 − QNH) × 30</td></tr>
-          <tr><td>Density altitude</td><td>—</td><td>Worksheet approximation</td></tr>
-          <tr><td>Estimated cloud base</td><td>—</td><td>Feet MSL · temperature/dew-point estimate</td></tr>
-          <tr><td>Headwind component</td><td>—</td><td>Wind/runway vector</td></tr>
-          <tr><td>Crosswind component</td><td>—</td><td>Wind/runway vector</td></tr>
-          <tr><td>Take-off ground roll · wind adjusted</td><td>—</td><td>POH zero-wind chart input + wind correction</td></tr>
-          <tr><td>Landing ground roll · wind adjusted</td><td>—</td><td>POH zero-wind chart input + wind correction</td></tr>
+          <tr><td>Aircraft model</td><td>—</td><td></td></tr>
+          <tr><td>Take-off weight</td><td>—</td><td></td></tr>
+          <tr><td>Pressure altitude</td><td>—</td><td></td></tr>
+          <tr><td>Density altitude</td><td>—</td><td></td></tr>
+          <tr><td>Estimated cloud base</td><td>—</td><td></td></tr>
+          <tr><td>Headwind component</td><td>—</td><td></td></tr>
+          <tr><td>Crosswind component</td><td>—</td><td></td></tr>
+          <tr><td>Take-off ground roll · wind adjusted</td><td>—</td><td></td></tr>
+          <tr><td>Landing ground roll · wind adjusted</td><td>—</td><td></td></tr>
         </tbody>
       </table>
     </div>
@@ -108,5 +104,15 @@
   </section>
   <div class="bottom-note"><strong>Flight dispatch reminder:</strong> These calculations are supplemental planning aids. Use the current approved POH/AFM and an official weather briefing. Pilot judgement and the aircraft-specific limitations always take precedence.</div>
 </section>
-</main></div><div id="toast" class="toast" role="status"></div><script src="./app.js"></script>
+</main></div><div id="toast" class="toast" role="status"></div>
+<div id="dispatchInfoModal" class="modal-backdrop" hidden>
+  <section class="modal dispatch-info-modal" role="dialog" aria-modal="true" aria-labelledby="dispatchInfoTitle">
+    <div class="modal-head">
+      <div><p class="dispatch-info-eyebrow">RESULT EXPLANATION</p><h2 id="dispatchInfoTitle">Calculation details</h2></div>
+      <button type="button" class="icon-btn" id="dispatchInfoClose" aria-label="Close explanation">×</button>
+    </div>
+    <div class="dispatch-info-result"><span>CALCULATED RESULT</span><strong id="dispatchInfoValue">—</strong></div>
+    <p id="dispatchInfoText" class="dispatch-info-text"></p>
+  </section>
+</div><script src="./app.js"></script>
 </body></html>

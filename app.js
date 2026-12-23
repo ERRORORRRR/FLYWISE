@@ -89,6 +89,104 @@ function windAdjustedGroundRoll(baseText,headwind){ /* retained for reference; n
  if(factor<=0)return {value:'NOT APPLICABLE',detail:'Wind correction is outside a usable range.'};
  return {value:Math.round(Number(baseText)*factor).toLocaleString('en-US')+' ft',detail:'Zero-wind POH ground roll '+fmt(Number(baseText),0)+' ft × '+fmt(factor,3)+' = '+Math.round(Number(baseText)*factor).toLocaleString('en-US')+' ft. '+description};
 }
+const PERFORMANCE_CHARTS={
+  'Cessna 172R':{
+    takeoff:{weights:[2450],tables:{2450:[
+      [845,1510,910,1625,980,1745,1055,1875,1135,2015],
+      [925,1660,1000,1790,1075,1925,1160,2070,1245,2220],
+      [1015,1830,1095,1970,1185,2125,1275,2290,1365,2455],
+      [1115,2020,1205,2185,1305,2360,1400,2540,1505,2730],
+      [1230,2245,1330,2430,1435,2630,1545,2830,1655,3045],
+      [1355,2500,1470,2715,1585,2945,1705,3175,1830,3430],
+      [1500,2805,1625,3060,1750,3315,1880,3590,2020,3895],
+      [1660,3170,1795,3470,1935,3770,2085,4105,2240,4485],
+      [1840,3620,1995,3975,2150,4345,2315,4775,null,null]
+    ]}},
+    landing:{weights:[2450],tables:{2450:[
+      [525,1250,540,1280,560,1310,580,1340,600,1370],
+      [545,1280,560,1310,580,1345,600,1375,620,1405],
+      [565,1310,585,1345,605,1375,625,1410,645,1440],
+      [585,1345,605,1380,625,1415,650,1445,670,1480],
+      [605,1380,630,1415,650,1450,670,1485,695,1520],
+      [630,1415,650,1455,675,1490,700,1525,720,1560],
+      [655,1455,675,1490,700,1530,725,1565,750,1605],
+      [680,1495,705,1535,730,1570,755,1610,775,1650],
+      [705,1535,730,1575,755,1615,780,1655,810,1695]
+    ]}}
+  },
+  'Cessna 172S':{
+    takeoff:{weights:[2200,2400,2550],tables:{
+      2200:[
+        [610,1055,655,1130,705,1205,760,1290,815,1380],
+        [665,1145,720,1230,770,1315,830,1410,890,1505],
+        [725,1250,785,1340,845,1435,905,1540,975,1650],
+        [795,1365,860,1465,925,1570,995,1685,1065,1805],
+        [870,1490,940,1605,1010,1725,1090,1855,1165,1975],
+        [955,1635,1030,1765,1110,1900,1195,2035,1275,2175],
+        [1050,1800,1130,1940,1220,2090,1310,2240,1400,2395],
+        [1150,1985,1245,2145,1340,2305,1435,2475,1540,2650],
+        [1270,2195,1370,2375,1475,2555,1580,2745,1695,2950]
+      ],
+      2400:[
+        [745,1275,800,1370,860,1470,925,1570,995,1685],
+        [810,1390,875,1495,940,1605,1010,1720,1085,1845],
+        [885,1520,955,1635,1030,1760,1110,1890,1190,2030],
+        [970,1665,1050,1795,1130,1930,1215,2080,1305,2230],
+        [1065,1830,1150,1975,1240,2130,1335,2295,1430,2455],
+        [1170,2015,1265,2180,1360,2355,1465,2530,1570,2715],
+        [1285,2230,1390,2410,1500,2610,1610,2805,1725,3015],
+        [1415,2470,1530,2685,1650,2900,1770,3125,1900,3370],
+        [1560,2755,1690,3000,1815,3240,1950,3500,2095,3790]
+      ],
+      2550:[
+        [860,1465,925,1575,995,1690,1070,1810,1150,1945],
+        [940,1600,1010,1720,1090,1850,1170,1990,1260,2135],
+        [1025,1755,1110,1890,1195,2035,1285,2190,1380,2355],
+        [1125,1925,1215,2080,1310,2240,1410,2420,1515,2605],
+        [1235,2120,1335,2295,1440,2480,1550,2685,1660,2880],
+        [1355,2345,1465,2545,1585,2755,1705,2975,1825,3205],
+        [1495,2605,1615,2830,1745,3075,1875,3320,2010,3585],
+        [1645,2910,1785,3170,1920,3440,2065,3730,2215,4045],
+        [1820,3265,1970,3575,2120,3880,2280,4225,2450,4615]
+      ]
+    }},
+    landing:{weights:[2550],tables:{2550:[
+      [545,1290,565,1320,585,1350,605,1380,625,1415],
+      [565,1320,585,1350,605,1385,625,1420,650,1450],
+      [585,1355,610,1385,630,1420,650,1455,670,1490],
+      [610,1385,630,1425,655,1460,675,1495,695,1530],
+      [630,1425,655,1460,675,1495,700,1535,725,1570],
+      [655,1460,680,1500,705,1535,725,1575,750,1615],
+      [680,1500,705,1540,730,1580,755,1620,780,1660],
+      [705,1545,730,1585,760,1625,785,1665,810,1705],
+      [735,1585,760,1630,790,1670,815,1715,840,1755]
+    ]}}
+  }
+};
+const PERF_ALTITUDES=[0,1000,2000,3000,4000,5000,6000,7000,8000],PERF_TEMPS=[0,10,20,30,40];
+function interpolateChart(chart,altitude,temp,weight){
+ const {weights,tables}=chart;
+ if(altitude<0||altitude>8000||temp<0||temp>40||weight<weights[0]||weight>weights[weights.length-1])return null;
+ const bracket=(axis,v)=>{let i=0;while(i<axis.length-2&&v>axis[i+1])i++;return [i,(v-axis[i])/(axis[i+1]-axis[i])]};
+ const [ai,af]=bracket(PERF_ALTITUDES,altitude),[ti,tf]=bracket(PERF_TEMPS,temp);
+ const atWeight=w=>{
+  const rows=tables[w],read=(a,t,k)=>rows[a][t*2+k],lerp=(a,b,f)=>f===0?a:f===1?b:(a==null||b==null?null:a+(b-a)*f);
+  const sample=k=>lerp(lerp(read(ai,ti,k),read(ai,ti+1,k),tf),lerp(read(ai+1,ti,k),read(ai+1,ti+1,k),tf),af);
+  return [sample(0),sample(1)];
+ };
+ if(weights.length===1)return atWeight(weights[0]);
+ const hi=weights.findIndex(w=>w>=weight),lo=Math.max(0,hi-1);
+ if(hi<0)return null;if(weights[hi]===weight)return atWeight(weights[hi]);
+ const a=atWeight(weights[lo]),b=atWeight(weights[hi]);if(!a||!b||a.some(v=>v==null)||b.some(v=>v==null))return null;
+ const f=(weight-weights[lo])/(weights[hi]-weights[lo]);return a.map((v,i)=>v+(b[i]-v)*f);
+}
+function applyPohWind(distance,headwind){
+ if(!Number.isFinite(headwind))return {distance,detail:'Zero-wind chart value; wind not entered.'};
+ if(headwind< -10)return {distance:null,detail:'Tailwind exceeds the chart note limit of 10 kt.'};
+ const factor=headwind>=0?1-headwind/90:1+Math.abs(headwind)/20;
+ if(factor<=0)return {distance:null,detail:'Wind correction is outside the usable chart-note range.'};
+ return {distance:distance*factor,detail:(headwind>=0?'10% decrease per 9 kt headwind':'10% increase per 2 kt tailwind')+'; factor '+fmt(factor,3)+'.'};
+}
 function updateDispatcherResults(){
  const weather=readWeatherInputs(),wind=readWindComponents();
  const model=aircraft&&aircraft.model?aircraft.model:$('model').value;
@@ -96,25 +194,106 @@ function updateDispatcherResults(){
  if($('pohVx'))$('pohVx').textContent=pohSpeeds?String(pohSpeeds.vx[0]):'—';
  if($('pohVy'))$('pohVy').textContent=pohSpeeds?String(pohSpeeds.vy[0]):'—';
  if($('pohVg'))$('pohVg').textContent=pohSpeeds?String(pohSpeeds.vg):'—';
- const tow=snapshot&&Number.isFinite(snapshot.totalW)?dispWeight(snapshot.totalW)+' '+wLabel():'Complete Load & Trim';
+ const hasWeight=snapshot&&Number.isFinite(snapshot.totalW)&&snapshot.totalW>0;
+ const weight=hasWeight?snapshot.totalW:null;
+ const tow=hasWeight?dispWeight(weight)+' '+wLabel():'Complete Load & Trim';
  const head=wind?wind.headwind:NaN,cross=wind?wind.crosswind:NaN;
  const headText=!wind?'—':Math.abs(head)<0.05?'0.0 kt':fmt(Math.abs(head),1)+' kt '+(head>0?'headwind':'tailwind');
  const crossText=!wind?'—':Math.abs(cross)<0.05?'0.0 kt':fmt(Math.abs(cross),1)+' kt · from '+(cross>0?'right':'left');
+ const chart=PERFORMANCE_CHARTS[model],pa=weather.pressureAltitude,temp=weather.oatC;
+ const conditionsReady=Number.isFinite(pa)&&Number.isFinite(temp);
+ const chartPoint=(kind)=>{
+  if(!chart||!chart[kind])return {value:'NOT IN PROVIDED CHARTS',detail:'No chart for this aircraft variant.'};
+  if(!hasWeight)return {value:'—',detail:'Complete the Load & Trim calculation to provide the actual aircraft weight.'};
+  if(!conditionsReady)return {value:'—',detail:'Enter field elevation, QNH and outside-air temperature to read the POH chart.'};
+  if(pa<0||pa>8000||temp<0||temp>40)return {value:'OUTSIDE CHART RANGE',detail:'The supplied chart covers pressure altitude 0–8,000 ft and OAT 0–40°C only. No extrapolation is made.'};
+  const chartReferenceWeight=Math.max(...chart[kind].weights);
+  const chartMinimumWeight=Math.min(...chart[kind].weights);
+  const fixedReferenceChart=chart[kind].weights.length===1;
+  const c172sTakeoffBelowMinimum=kind==='takeoff'&&model==='Cessna 172S'&&weight<chartMinimumWeight;
+  const c172sTakeoffAboveMaximum=kind==='takeoff'&&model==='Cessna 172S'&&weight>chartReferenceWeight;
+  const useReferenceChart=(kind==='landing'||fixedReferenceChart)&&weight<=chartReferenceWeight;
+  const interpolationWeight=c172sTakeoffBelowMinimum?chartMinimumWeight:weight;
+  const result=(kind==='landing'||fixedReferenceChart)
+   ?(useReferenceChart?interpolateChart(chart[kind],pa,temp,chartReferenceWeight):null)
+   :interpolateChart(chart[kind],pa,temp,interpolationWeight);
+  if(!result){
+   const failure=c172sTakeoffAboveMaximum
+    ?'Current C172S take-off weight '+fmt(weight,1)+' lb exceeds the highest published POH take-off chart weight of '+chartReferenceWeight+' lb. No extrapolation is made; take-off distance is unavailable.'
+    :(kind==='landing'||fixedReferenceChart)&&weight>chartReferenceWeight
+     ?'Current Load & Trim weight '+fmt(weight,1)+' lb exceeds the published '+(kind==='landing'?'landing':'take-off')+' chart reference / maximum weight of '+chartReferenceWeight+' lb. No distance result is provided.'
+     :'The supplied chart does not cover this aircraft weight/condition; no cross-variant substitution or extrapolation is made.';
+   return {value:'NOT IN PROVIDED CHARTS',detail:failure};
+  }
+  const corrected=result.map(d=>applyPohWind(d,wind?head:NaN));
+  const weightNote=c172sTakeoffBelowMinimum
+   ?'Conservative estimate — based on the next higher published POH weight of 2,200 lb. '
+   :(kind==='landing'||fixedReferenceChart)
+    ?'Conservative basis: published '+(kind==='landing'?'landing':'take-off')+' chart at '+chartReferenceWeight+' lb used for current Load & Trim weight '+fmt(weight,1)+' lb; no downward weight adjustment is applied. '
+    :chart[kind].weights.length>1?'Weight interpolated between the supplied '+chart[kind].weights.join(', ')+' lb charts. ':'Published chart weight '+chart[kind].weights[0]+' lb. ';
+  const altNote='Chart conditions: pressure altitude '+fmt(pa,0)+' ft and outside-air temperature '+fmt(temp,1)+'°C. Values are read by interpolating between the supplied altitude and temperature entries. ';
+  const procedure=kind==='takeoff'?'Short-field take-off procedure: flaps 10°, full throttle before brake release. ':'Short-field landing procedure: full flaps, power idle and maximum braking. ';
+  const windNote=corrected[0].detail;
+  const chartRead='At these conditions, the chart gives '+fmt(result[0],0)+' ft ground roll and '+fmt(result[1],0)+' ft total distance over a 50 ft obstacle. ';
+  const correctionNote='Wind adjustment: '+windNote+' Corrected results are '+fmt(corrected[0].distance,0)+' ft ground roll and '+fmt(corrected[1].distance,0)+' ft over 50 ft. ';
+  return {ground:corrected[0].distance,total:corrected[1].distance,detail:procedure+'Assumed runway: paved, level and dry. '+weightNote+altNote+chartRead+correctionNote};
+ };
+ const takeoff=chartPoint('takeoff'),landing=chartPoint('landing');
+ const distanceRows=(name,result)=>{
+  if(result.ground!==undefined)return [
+   [name+' · ground roll',result.ground==null?'NOT APPLICABLE':Math.round(result.ground).toLocaleString('en-US')+' ft',result.detail],
+   [name+' · total over 50 ft',result.total==null?'NOT APPLICABLE':Math.round(result.total).toLocaleString('en-US')+' ft',result.detail]
+  ];
+  return [[name+' · ground roll','—',result.detail],[name+' · total over 50 ft','—',result.detail]];
+ };
+ const isaTemp=Number.isFinite(pa)?15-(1.98*(pa/1000)):null;
+ const oatRaw=val('cloudOat'),dewRaw=val('cloudDew');
+ const cloudOatC=oatRaw===''?NaN:($('cloudTempUnit').value==='F'?(Number(oatRaw)-32)/1.8:Number(oatRaw));
+ const cloudDewC=dewRaw===''?NaN:($('cloudTempUnit').value==='F'?(Number(dewRaw)-32)/1.8:Number(dewRaw));
+ const cloudBaseDetail=weather.cloudBaseMsl===null
+  ?'Enter field elevation, outside-air temperature and dew point. The estimate uses field elevation + 400 × (temperature − dew point) in °C.'
+  :'Estimate = field elevation '+fmt(weather.elevation,0)+' ft + 400 × ('+fmt(cloudOatC,1)+' − '+fmt(cloudDewC,1)+') °C = '+fmt(weather.cloudBaseMsl,0)+' ft MSL. This is an approximation, not a reported cloud ceiling.';
+ const paDetail=pa===null
+  ?'Enter field elevation and QNH. Pressure altitude = field elevation + (1013 − QNH in hPa) × 30 ft.'
+  :'Pressure altitude = '+fmt(weather.elevation,0)+' + (1013 − '+fmt(weather.qnh,1)+') × 30 = '+fmt(pa,0)+' ft. QNH is converted to hPa first when entered in inHg.';
+ const densityDetail=weather.densityAltitude===null
+  ?'Enter field elevation, QNH and outside-air temperature. The worksheet estimates density altitude from pressure altitude and ISA temperature.'
+  :'ISA temperature at '+fmt(pa,0)+' ft = 15 − (1.98 × '+fmt(pa/1000,2)+') = '+fmt(isaTemp,1)+'°C. Estimated density altitude = pressure altitude + 120 × (OAT − ISA temperature) = '+fmt(weather.densityAltitude,0)+' ft. This is a worksheet approximation.';
+ const windDetail=wind
+  ?'Wind/runway angle = wind direction '+val('windDirection')+'° − runway heading '+val('runwayHeading')+'°. Headwind and crosswind are resolved using the cosine and sine of that angle; positive headwind is shown as headwind.'
+  :'Enter wind direction, wind speed and runway heading. The wind vector is resolved into headwind and crosswind components using the angle between wind direction and runway heading.';
  const rows=[
-  ['Aircraft model',model||'—','Selected in Load & Trim aircraft setup.'],
-  ['Take-off weight',tow,'Live total weight from Load & Trim.'],
-  ['Vx',pohSpeeds?String(pohSpeeds.vx[0])+' KIAS':'—','Selected-model POH reference at sea level.'],
-  ['Vy',pohSpeeds?String(pohSpeeds.vy[0])+' KIAS':'—','Selected-model POH reference at sea level.'],
-  ['Vg',pohSpeeds?String(pohSpeeds.vg)+' KIAS':'—','Selected-model POH reference value.'],
-  ['Pressure altitude',weather.pressureAltitude===null?'—':Math.round(weather.pressureAltitude).toLocaleString('en-US')+' ft','Field elevation + (1013 − QNH) × 30.'],
-  ['Density altitude',weather.densityAltitude===null?'—':Math.round(weather.densityAltitude).toLocaleString('en-US')+' ft','Estimated from pressure altitude and OAT using the worksheet approximation.'],
-  ['Estimated cloud base',weather.cloudBaseMsl===null?'—':Math.round(weather.cloudBaseMsl).toLocaleString('en-US')+' ft MSL','Temperature/dew-point spread estimate + field elevation; not a reported ceiling.'],
-  ['Headwind component',headText,'Calculated from wind direction, wind speed and runway heading.'],
-  ['Crosswind component',crossText,'Calculated from wind direction, wind speed and runway heading.'],
+  ['Aircraft model',model||'—','Selected in Load & Trim. This selects the model-specific performance charts and speed references used in this results panel.'],
+  ['Take-off weight',tow,'Calculated loaded weight: basic empty weight + removable equipment + pilot + co-pilot + rear passengers + baggage + usable fuel. The value is taken live from Load & Trim.'],
+  ['Pressure altitude',pa===null?'—':Math.round(pa).toLocaleString('en-US')+' ft',paDetail],
+  ['Density altitude',weather.densityAltitude===null?'—':Math.round(weather.densityAltitude).toLocaleString('en-US')+' ft',densityDetail],
+  ['Estimated cloud base',weather.cloudBaseMsl===null?'—':Math.round(weather.cloudBaseMsl).toLocaleString('en-US')+' ft MSL',cloudBaseDetail],
+  ['Headwind component',headText,windDetail],
+  ['Crosswind component',crossText,windDetail],
+  ...distanceRows('Take-off distance',takeoff),
+  ...distanceRows('Landing distance',landing),
+  ['Vx',pohSpeeds?String(pohSpeeds.vx[0])+' KIAS':'—',pohSpeeds?'Selected '+model+' reference Vx at sea level: '+pohSpeeds.vx[0]+' KIAS. Confirm the applicable POH speed schedule and operating conditions before use.':'No Vx reference is configured for this model.'],
+  ['Vy',pohSpeeds?String(pohSpeeds.vy[0])+' KIAS':'—',pohSpeeds?'Selected '+model+' reference Vy at sea level: '+pohSpeeds.vy[0]+' KIAS. Confirm the applicable POH speed schedule and operating conditions before use.':'No Vy reference is configured for this model.'],
+  ['Vg',pohSpeeds?String(pohSpeeds.vg)+' KIAS':'—',pohSpeeds?'Selected '+model+' reference glide speed (Vg): '+pohSpeeds.vg+' KIAS. Verify the aircraft-specific approved reference before flight.':'No Vg reference is configured for this model.']
  ];
+ const escHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const tbody=$('dispatchResultsBody');
- if(tbody)tbody.innerHTML=rows.map(row=>'<tr><td>'+row[0]+'</td><td>'+row[1]+'</td><td>'+row[2]+'</td></tr>').join('');
+ if(tbody)tbody.innerHTML=rows.map(row=>'<tr><td>'+escHtml(row[0])+'</td><td>'+escHtml(row[1])+'</td><td><button type="button" class="dispatch-info-button" data-info-title="'+escHtml(row[0])+'" data-info-value="'+escHtml(row[1])+'" data-info-detail="'+escHtml(row[2])+'" aria-label="Explain '+escHtml(row[0])+'" title="Explain this result">i</button></td></tr>').join('');
 }
+const dispatchInfoModal=$('dispatchInfoModal');
+function closeDispatchInfo(){if(dispatchInfoModal)dispatchInfoModal.hidden=true}
+$('dispatchResultsBody').addEventListener('click',event=>{
+ const button=event.target.closest('.dispatch-info-button');
+ if(!button)return;
+ $('dispatchInfoTitle').textContent=button.dataset.infoTitle||'Calculation details';
+ $('dispatchInfoValue').textContent=button.dataset.infoValue||'—';
+ $('dispatchInfoText').textContent=button.dataset.infoDetail||'No additional explanation is available.';
+ dispatchInfoModal.hidden=false;
+ $('dispatchInfoClose').focus();
+});
+$('dispatchInfoClose').addEventListener('click',closeDispatchInfo);
+dispatchInfoModal.addEventListener('click',event=>{if(event.target===dispatchInfoModal)closeDispatchInfo()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dispatchInfoModal&&!dispatchInfoModal.hidden)closeDispatchInfo()});
 function calculateWeather(){updateDispatcherResults()}
 $('loadTrimTab').onclick=()=>switchMainSection('load');
 $('flightDispatchTab').onclick=()=>switchMainSection('dispatch');
